@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d1b">
+<title>LEVEL UP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#080d1b;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px}
+header h1{font-size:36px;color:#55aaff;letter-spacing:4px}
+header p{color:#8995aa}
+.card{background:#151e32;border:1px solid #263b60;padding:20px;border-radius:16px;margin-bottom:15px}
+.score{text-align:center;background:linear-gradient(135deg,#172b55,#263d78)}
+#score{font-size:48px;margin:15px}
+button{border:0;border-radius:10px;padding:13px;background:#55aaff;color:#07101f;font-weight:bold;cursor:pointer}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.menu button{background:#151e32;color:white;border:1px solid #263b60;padding:22px 5px}
+.panel{display:none;margin-top:18px}
+.panel.active{display:block}
+input,select{width:100%;padding:13px;margin:10px 0;background:#080d1b;color:white;border:1px solid #304361;border-radius:9px}
+.action{width:100%}
+.back{width:100%;margin-top:12px;background:#26344c;color:white}
+.result{margin-top:12px;line-height:1.8;color:#c4d9ff;overflow-wrap:anywhere}
+footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>LEVEL UP</h1>
+<p>DISCIPLINE • PROGRESS • BASKETBALL</p>
+</header>
+
+<div class="card score">
+<h3>🏆 DAILY SCOREBOARD</h3>
+<div id="score">0</div>
+<button onclick="changeScore(10)">+10 POINTS</button>
+<button onclick="changeScore(-10)">-10 POINTS</button>
+</div>
+
+<div class="menu">
+<button onclick="openPanel('growth')">📏<br><br>CROISSANCE</button>
+<button onclick="openPanel('sleep')">😴<br><br>SOMMEIL</button>
+<button onclick="openPanel('food')">🍚<br><br>ALIMENTATION</button>
+<button onclick="openPanel('training')">🏀<br><br>ENTRAÎNEMENT</button>
+</div>
+
+<div class="card panel" id="growth">
+<h2>📏 Ma croissance</h2>
+<label>Ma taille en cm</label>
+<input type="number" id="height" placeholder="180">
+<button class="action" onclick="saveHeight()">Enregistrer</button>
+<div class="result" id="heightHistory"></div>
+<button class="back" onclick="closePanels()">Retour</button>
+</div>
+
+<div class="card panel" id="sleep">
+<h2>😴 Mon sommeil</h2>
+<label>Heures dormies</label>
+<input type="number" id="hours" step="0.5" placeholder="8">
+<button class="action" onclick="saveSleep()">Enregistrer</button>
+<div class="result" id="sleepHistory"></div>
+<button class="back" onclick="closePanels()">Retour</button>
+</div>
+
+<div class="card panel" id="food">
+<h2>🍚 Mon alimentation</h2>
+<select id="meal">
+<option>Petit déjeuner</option>
+<option>Déjeuner</option>
+<option>Dîner</option>
+<option>Collation</option>
+</select>
+<input id="foodName" placeholder="Exemple : riz, œufs, haricots">
+<button class="action" onclick="saveFood()">Enregistrer</button>
+<div class="result" id="foodHistory"></div>
+<button class="back" onclick="closePanels()">Retour</button>
+</div>
+
+<div class="card panel" id="training">
+<h2>🏀 Mon entraînement</h2>
+<select id="exercise">
+<option>Tirs au panier</option>
+<option>Dribbles</option>
+<option>Layups</option>
+<option>Musculation</option>
+<option>Détente verticale</option>
+<option>Match</option>
+<option>Repos</option>
+</select>
+<input type="number" id="duration" placeholder="Durée en minutes">
+<button class="action" onclick="saveTraining()">Enregistrer</button>
+<div class="result" id="trainingHistory"></div>
+<button class="back" onclick="closePanels()">Retour</button>
+</div>
+
+<footer>LEVEL UP © 2026<br>BUILD YOUR FUTURE 🏀</footer>
+
+<script>
+const getData = k => JSON.parse(localStorage.getItem(k)||"[]");
+const saveData = (k,v) => localStorage.setItem(k,JSON.stringify(v));
+
+let score=Number(localStorage.getItem("score"))||0;
+document.getElementById("score").textContent=score;
+
+function changeScore(n){
+score=Math.max(0,score+n);
+localStorage.setItem("score",score);
+document.getElementById("score").textContent=score;
+}
+
+function openPanel(id){
+closePanels();
+document.getElementById(id).classList.add("active");
+}
+
+function closePanels(){
+document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+}
+
+function addRecord(key,obj){
+let data=getData(key);
+data.push({...obj,date:new Date().toLocaleDateString("fr-FR")});
+saveData(key,data);
+showHistory();
+}
+
+function saveHeight(){
+let v=Number(document.getElementById("height").value);
+if(v<50||v>250||!v)return alert("Taille invalide");
+addRecord("heights",{value:v});
+document.getElementById("height").value="";
+}
+
+function saveSleep(){
+let v=Number(document.getElementById("hours").value);
+if(v<=0||v>24||!v)return alert("Durée invalide");
+addRecord("sleeps",{value:v});
+document.getElementById("hours").value="";
+}
+
+function saveFood(){
+let meal=document.getElementById("meal").value;
+let food=document.getElementById("foodName").value.trim();
+if(!food)return alert("Entre ton repas");
+addRecord("foods",{meal,food});
+document.getElementById("foodName").value="";
+}
+
+function saveTraining(){
+let exercise=document.getElementById("exercise").value;
+let duration=Number(document.getElementById("duration").value);
+if(duration<1||duration>1440)return alert("Durée invalide");
+addRecord("trainings",{exercise,duration});
+document.getElementById("duration").value="";
+}
+
+function showHistory(){
+const lists=[
+["heights","heightHistory",x=>x.value+" cm"],
+["sleeps","sleepHistory",x=>x.value+" heures"],
+["foods","foodHistory",x=>x.meal+" : "+x.food],
+["trainings","trainingHistory",x=>x.exercise+" : "+x.duration+" min"]
+];
+lists.forEach(([key,id,format])=>{
+const el=document.getElementById(id);
+el.replaceChildren();
+getData(key).slice().reverse().forEach(x=>{
+const line=document.createElement("p");
+line.textContent=x.date+" — "+format(x);
+el.appendChild(line);
+});
+});
+}
+showHistory();
+</script>
+</body>
+</html>
